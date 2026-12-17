@@ -123,17 +123,9 @@ export class ChristmasMusicEngine {
     }
   }
 
-  /** Plays a user-selected local MP3/M4A/WAV vocal song seamlessly */
-  public playCustomAudioFile(file: File): void {
+  private startAudioElement(url: string, label: string): void {
     this.stopSynthOnly();
-    if (this.customAudio) {
-      this.customAudio.pause();
-      this.customAudio = null;
-    }
-    if (this.customAudioUrl) {
-      URL.revokeObjectURL(this.customAudioUrl);
-    }
-    const url = URL.createObjectURL(file);
+    this.clearCustomAudio();
     this.customAudioUrl = url;
     const audio = new Audio(url);
     audio.loop = true;
@@ -141,10 +133,16 @@ export class ChristmasMusicEngine {
     audio.muted = this.muted;
     this.customAudio = audio;
     this.isPlaying = true;
-    this.onLyric?.(`♪ Đang phát: ${file.name.replace(/\.[^.]+$/, '')}`);
+    this.onLyric?.(`♪ Đang phát: ${label}`);
     void audio.play().catch(() => {
       // Autoplay fallback handled by user toggle
     });
+  }
+
+  /** Plays a user-selected local MP3/M4A/WAV vocal song seamlessly */
+  public playCustomAudioFile(file: File): void {
+    const url = URL.createObjectURL(file);
+    this.startAudioElement(url, file.name.replace(/\.[^.]+$/, ''));
   }
 
   public clearCustomAudio(): void {
@@ -153,7 +151,9 @@ export class ChristmasMusicEngine {
       this.customAudio = null;
     }
     if (this.customAudioUrl) {
-      URL.revokeObjectURL(this.customAudioUrl);
+      if (this.customAudioUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(this.customAudioUrl);
+      }
       this.customAudioUrl = null;
     }
   }
@@ -172,6 +172,18 @@ export class ChristmasMusicEngine {
       this.clearCustomAudio();
     }
 
+    if (track.audioSrc) {
+      this.currentTrack = track;
+      if (!this.customAudio || this.customAudioUrl !== track.audioSrc) {
+        this.startAudioElement(track.audioSrc, track.vietnameseTitle);
+      } else {
+        this.isPlaying = true;
+        void this.customAudio.play().catch(() => {});
+      }
+      return;
+    }
+
+    this.clearCustomAudio();
     const ctx = this.ensureContext();
     if (!ctx) return;
 

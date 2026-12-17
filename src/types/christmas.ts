@@ -56,5 +56,7 @@ export interface HolidayTrack {
   mood: string;
   bpm: number;
   timbre: 'vocal-choir' | 'celesta' | 'musicbox' | 'warmbell';
+  /** Optional static audio URL (e.g. /audio/christmas.mp3) played via HTMLAudioElement */
+  audioSrc?: string;
   melody: NoteEvent[];
 }

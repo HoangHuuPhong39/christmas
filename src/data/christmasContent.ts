@@ -14,7 +14,7 @@ export const DEFAULT_CARD_DRAFT: CardDraft = {
   message:
     'Noel vui vẻ nha em! Chúc em và gia đình một mùa Giáng Sinh thật bình an, vui vẻ và tràn ngập hạnh phúc. Sắp thi đại học rồi, nhớ giữ gìn sức khỏe, ôn bài đều tay mà đừng áp lực quá. Chúc em kỳ thi tới làm bài thật tốt và đậu đúng nguyện vọng mình muốn nhé!',
   sender: 'A Fong 😊',
-  trackId: 'we-wish-you',
+  trackId: 'christmas',
 };
 
 export const RECIPIENT_CATEGORIES: Array<{
@@ -112,7 +112,7 @@ export const INITIAL_SAVED_CARDS: SavedCard[] = [
     message:
       'Noel vui vẻ nha em! Chúc em và gia đình một mùa Giáng Sinh thật bình an, vui vẻ và tràn ngập hạnh phúc. Sắp thi đại học rồi, nhớ giữ gìn sức khỏe, ôn bài đều tay mà đừng áp lực quá. Chúc em kỳ thi tới làm bài thật tốt và đậu đúng nguyện vọng mình muốn nhé!',
     sender: 'A Fong 😊',
-    trackId: 'we-wish-you',
+    trackId: 'christmas',
     createdAt: '2026-12-17T08:00:00.000Z',
   },
   {
@@ -130,6 +130,17 @@ export const INITIAL_SAVED_CARDS: SavedCard[] = [
 ];
 
 export const HOLIDAY_TRACKS: HolidayTrack[] = [
+  {
+    id: 'christmas',
+    title: 'Christmas',
+    vietnameseTitle: 'Christmas',
+    composer: 'Nhạc Giáng Sinh',
+    mood: 'Âm thanh Giáng Sinh mặc định',
+    bpm: 120,
+    timbre: 'vocal-choir',
+    audioSrc: '/audio/christmas.mp3',
+    melody: [],
+  },
   {
     id: 'we-wish-you',
     title: 'We Wish You a Merry Christmas',
