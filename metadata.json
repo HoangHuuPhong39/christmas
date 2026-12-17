@@ -1,0 +1,6 @@
+{
+  "name": "Noël Atelier — Đêm Giáng Sinh & Thiệp Chúc Mừng",
+  "description": "Trang web đón Giáng Sinh với hiệu ứng tuyết rơi, đồng hồ đếm ngược, nhạc nền du dương và xưởng thiết kế thiệp chúc mừng tùy chỉnh gửi bạn bè, gia đình.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
