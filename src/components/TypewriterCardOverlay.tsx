@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, RotateCcw, X } from 'lucide-react';
 import type { CardDraft } from '../types/christmas';
 import { exportCardAsPng } from '../utils/cardCanvasExporter';
+import { CalligraphicHeading } from './CalligraphicHeading';
 import { FestiveSnowPineFrame } from './FestiveSnowPineFrame';
 
 interface TypewriterCardOverlayProps {
@@ -85,9 +86,13 @@ export function TypewriterCardOverlay({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <h2 className="px-7 text-center font-editorial text-3xl font-bold tracking-tight text-[#f6e28b] sm:text-4xl [text-wrap:balance]">
-            {card.headline}
-          </h2>
+          <CalligraphicHeading
+            text={card.headline}
+            as="h2"
+            className="px-7 text-[32px] sm:text-[40px]"
+            startDelayMs={120}
+            charStepMs={48}
+          />
 
           {/* Thick recessed velvet letter paper inside card */}
           <div
@@ -105,12 +110,18 @@ export function TypewriterCardOverlay({
             </p>
 
             {isDone && (
-              <p
+              <div
                 data-testid="card-signature"
-                className="mt-6 text-right font-editorial text-xl font-bold italic text-[#f6e28b]"
+                className="mt-6 flex justify-end"
               >
-                — {card.sender}
-              </p>
+                <CalligraphicHeading
+                  text={`— ${card.sender}`}
+                  as="p"
+                  className="justify-end text-right text-[24px] sm:text-[26px]"
+                  startDelayMs={60}
+                  charStepMs={45}
+                />
+              </div>
             )}
           </div>
 

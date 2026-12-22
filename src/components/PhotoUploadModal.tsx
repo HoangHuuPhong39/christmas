@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, Sparkles, Trash2, X } from 'lucide-react';
 import type { TreePhotoItem } from '../types/christmas';
+import { CalligraphicHeading } from './CalligraphicHeading';
 import { FestiveSnowPineFrame } from './FestiveSnowPineFrame';
 
 interface PhotoUploadModalProps {
@@ -77,10 +78,14 @@ export function PhotoUploadModal({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <h2 className="pr-9 font-editorial text-2xl font-bold text-[#f6e28b] sm:text-3xl">
-            Gắn ảnh lên cây thông
-          </h2>
-          <p className="mt-1 text-xs text-slate-300">
+          <CalligraphicHeading
+            text="Gắn ảnh lên cây thông"
+            as="h2"
+            className="px-7 text-[30px] sm:text-[36px]"
+            startDelayMs={100}
+            charStepMs={48}
+          />
+          <p className="mt-1.5 text-center text-xs text-slate-300">
             Chọn từ {MIN_PHOTOS} đến {MAX_PHOTOS} ảnh kỷ niệm từ máy ({items.length}/{MAX_PHOTOS})
           </p>
 

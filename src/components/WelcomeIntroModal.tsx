@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { RELATIONSHIP_OPTIONS } from '../data/relationshipWishes';
 import type { RelationshipId } from '../types/christmas';
+import { CalligraphicHeading } from './CalligraphicHeading';
 import { FestiveSnowPineFrame } from './FestiveSnowPineFrame';
 
 interface WelcomeIntroModalProps {
@@ -20,8 +21,6 @@ interface WelcomeIntroModalProps {
     customRelationship?: string,
   ) => void;
 }
-
-const TITLE_WORDS = ['Giáng', 'Sinh', 'An', 'Lành'];
 
 function RelationshipIcon({ id }: { id: RelationshipId }) {
   switch (id) {
@@ -97,8 +96,6 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
     onConfirm(cleaned, relationship, customRelationship.trim());
   };
 
-  let runningCharIdx = 0;
-
   return (
     <div className="fixed inset-0 z-20 flex items-center justify-center overflow-y-auto px-5 py-16 sm:py-20">
       <FestiveSnowPineFrame variant="navy" className="max-w-[400px]">
@@ -108,29 +105,13 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
           aria-label="Nhập tên và chọn bạn là ai để mở đêm Giáng Sinh"
         >
           {/* Artistic Calligraphic Animated Title: Giáng Sinh An Lành */}
-          <h1
-            aria-label="Giáng Sinh An Lành"
-            className="flex flex-nowrap items-center justify-center gap-x-2 text-center font-script text-[31px] leading-[1.2] font-bold whitespace-nowrap text-[#f6e28b] sm:text-[38px]"
-          >
-            {TITLE_WORDS.map((word) => (
-              <span key={word} className="inline-flex whitespace-nowrap">
-                {Array.from(word).map((ch) => {
-                  const idx = runningCharIdx;
-                  runningCharIdx += 1;
-                  return (
-                    <span
-                      key={`${word}-${idx}`}
-                      aria-hidden="true"
-                      className="animate-calligraphy-char"
-                      style={{ animationDelay: `${120 + idx * 65}ms` }}
-                    >
-                      {ch}
-                    </span>
-                  );
-                })}
-              </span>
-            ))}
-          </h1>
+          <CalligraphicHeading
+            text="Giáng Sinh An Lành"
+            as="h1"
+            className="flex-nowrap whitespace-nowrap text-[31px] sm:text-[38px]"
+            startDelayMs={120}
+            charStepMs={65}
+          />
 
           <p className="mt-1.5 text-center text-xs text-slate-300">
             Điền chút thông tin nhỏ để mở quà nhé

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ImagePlus, X } from 'lucide-react';
 import type { TreePhotoItem } from '../types/christmas';
+import { CalligraphicHeading } from './CalligraphicHeading';
 
 interface PhotoLightboxProps {
   photos: TreePhotoItem[];
@@ -80,9 +81,17 @@ export function PhotoLightbox({
             alt={active.name}
             className="max-h-[62dvh] w-auto max-w-[min(360px,80vw)] rounded-lg object-contain"
           />
-          <p className="absolute inset-x-4 bottom-3 text-center font-editorial text-lg font-bold text-[#1e293b]">
-            Kỷ niệm #{index + 1} / {photos.length}
-          </p>
+          <div className="absolute inset-x-4 bottom-2 flex justify-center">
+            <CalligraphicHeading
+              key={active.id}
+              text={`Kỷ niệm #${index + 1} / ${photos.length}`}
+              as="p"
+              colorClass="text-[#1e293b]"
+              className="text-[22px]"
+              startDelayMs={60}
+              charStepMs={42}
+            />
+          </div>
         </div>
 
         {/* Navigation & Change Photos */}
