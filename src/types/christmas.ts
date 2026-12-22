@@ -9,8 +9,7 @@ export type RelationshipId =
   | 'chi'
   | 'em'
   | 'banbe'
-  | 'nguoiyeu'
-  | 'crush';
+  | 'khac';
 
 export interface TreePhotoItem {
   id: string;

@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
-  Heart,
   HeartHandshake,
   Home,
+  PenLine,
   Sparkles,
   User,
   Users,
@@ -14,23 +14,27 @@ import type { RelationshipId } from '../types/christmas';
 import { FestiveSnowPineFrame } from './FestiveSnowPineFrame';
 
 interface WelcomeIntroModalProps {
-  onConfirm: (name: string, relationship: RelationshipId) => void;
+  onConfirm: (
+    name: string,
+    relationship: RelationshipId,
+    customRelationship?: string,
+  ) => void;
 }
+
+const TITLE_WORDS = ['Giáng', 'Sinh', 'An', 'Lành'];
 
 function RelationshipIcon({ id }: { id: RelationshipId }) {
   switch (id) {
     case 'bo':
     case 'me':
       return <Home className="h-4 w-4 shrink-0" aria-hidden="true" />;
-    case 'nguoiyeu':
-      return <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />;
-    case 'crush':
-      return <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />;
     case 'banbe':
       return <Users className="h-4 w-4 shrink-0" aria-hidden="true" />;
     case 'anh':
     case 'chi':
       return <HeartHandshake className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case 'khac':
+      return <PenLine className="h-4 w-4 shrink-0" aria-hidden="true" />;
     default:
       return <User className="h-4 w-4 shrink-0" aria-hidden="true" />;
   }
@@ -39,6 +43,7 @@ function RelationshipIcon({ id }: { id: RelationshipId }) {
 export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
   const [name, setName] = useState('');
   const [relationship, setRelationship] = useState<RelationshipId | null>(null);
+  const [customRelationship, setCustomRelationship] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -67,6 +72,12 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
   const selectedOption =
     RELATIONSHIP_OPTIONS.find((opt) => opt.id === relationship) ?? null;
 
+  const isCustom = relationship === 'khac';
+  const isReady =
+    name.trim().length > 0 &&
+    relationship !== null &&
+    (!isCustom || customRelationship.trim().length > 0);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = name.trim();
@@ -78,11 +89,15 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
       setErrorMsg('Chọn xem bạn là ai nữa nha!');
       return;
     }
+    if (relationship === 'khac' && !customRelationship.trim()) {
+      setErrorMsg('Hãy nhập mối quan hệ với Phong nhé!');
+      return;
+    }
     setErrorMsg(null);
-    onConfirm(cleaned, relationship);
+    onConfirm(cleaned, relationship, customRelationship.trim());
   };
 
-  const isReady = name.trim().length > 0 && relationship !== null;
+  let runningCharIdx = 0;
 
   return (
     <div className="relative z-20 flex min-h-[100dvh] items-center justify-center px-5 py-16 sm:py-20">
@@ -92,15 +107,37 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
           data-testid="welcome-intro-modal"
           aria-label="Nhập tên và chọn bạn là ai để mở đêm Giáng Sinh"
         >
-          <h1 className="text-center font-editorial text-3xl font-bold tracking-tight text-[#f6e28b] sm:text-[36px]">
-            Chào mùa Giáng Sinh
+          {/* Artistic Calligraphic Animated Title: Giáng Sinh An Lành */}
+          <h1
+            aria-label="Giáng Sinh An Lành"
+            className="flex flex-nowrap items-center justify-center gap-x-2 text-center font-script text-[31px] leading-[1.2] font-bold whitespace-nowrap text-[#f6e28b] sm:text-[38px]"
+          >
+            {TITLE_WORDS.map((word) => (
+              <span key={word} className="inline-flex whitespace-nowrap">
+                {Array.from(word).map((ch) => {
+                  const idx = runningCharIdx;
+                  runningCharIdx += 1;
+                  return (
+                    <span
+                      key={`${word}-${idx}`}
+                      aria-hidden="true"
+                      className="animate-calligraphy-char"
+                      style={{ animationDelay: `${120 + idx * 65}ms` }}
+                    >
+                      {ch}
+                    </span>
+                  );
+                })}
+              </span>
+            ))}
           </h1>
-          <p className="mt-1 text-center text-xs text-slate-300">
+
+          <p className="mt-1.5 text-center text-xs text-slate-300">
             Điền chút thông tin nhỏ để mở quà nhé
           </p>
 
           {/* Name Input */}
-          <div className="mt-6">
+          <div className="mt-5">
             <label
               htmlFor="viewer-name-input"
               className="block font-display text-xs font-semibold text-slate-200"
@@ -206,6 +243,32 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
               )}
             </div>
           </div>
+
+          {/* Custom Relationship Free-Text Input when "Khác (Tự nhập...)" is chosen */}
+          {isCustom && (
+            <div className="animate-panel-rise mt-3">
+              <label
+                htmlFor="custom-relationship-input"
+                className="block font-display text-xs font-semibold text-slate-200"
+              >
+                Nhập mối quan hệ của bạn
+              </label>
+              <input
+                id="custom-relationship-input"
+                data-testid="custom-relationship-input"
+                type="text"
+                autoFocus
+                maxLength={36}
+                value={customRelationship}
+                onChange={(e) => {
+                  setCustomRelationship(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
+                placeholder="Ví dụ: Bạn thân, Đồng nghiệp, Cô giáo..."
+                className="mt-1.5 min-h-11 w-full rounded-2xl border-2 border-[#f6e28b]/45 bg-[#060f1e]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 shadow-inner transition-colors focus:border-[#f6e28b] focus:outline-none"
+              />
+            </div>
+          )}
 
           {/* Error feedback */}
           <p

@@ -72,8 +72,16 @@ export default function App() {
     }
   };
 
-  const handleIntroConfirm = (name: string, relationship: RelationshipId) => {
-    const personalized = buildPersonalizedCard(name, relationship);
+  const handleIntroConfirm = (
+    name: string,
+    relationship: RelationshipId,
+    customRelationship?: string,
+  ) => {
+    const personalized = buildPersonalizedCard(
+      name,
+      relationship,
+      customRelationship,
+    );
     setActiveCard(personalized);
     setHasViewedCard(false);
     setAssemblyKey((k) => k + 1);
@@ -137,10 +145,10 @@ export default function App() {
           aria-label="Đếm ngược Giáng Sinh"
           className="festive-glass pointer-events-auto flex items-center gap-2 rounded-full border border-white/12 px-3.5 py-1.5 text-xs"
         >
-          <span className="font-editorial text-sm font-bold text-[#f6e28b] sm:text-base">
+          <span className="font-display text-xs font-bold tracking-wide text-[#f6e28b] sm:text-sm">
             {countdown.isChristmasDay
               ? `Merry Christmas ${countdown.targetYear}`
-              : `Noël ${countdown.targetYear}`}
+              : `Noel ${countdown.targetYear}`}
           </span>
           {!countdown.isChristmasDay && (
             <span className="font-mono text-[11px] text-slate-200 tabular-nums">
