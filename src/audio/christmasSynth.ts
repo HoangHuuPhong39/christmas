@@ -224,6 +224,24 @@ export class ChristmasMusicEngine {
     this.triggerSleighBell(now + 0.25, 0.25);
   }
 
+  public playStarPluck(noteIndex = 0): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain || this.muted) return;
+    const pentatonic = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6'];
+    const note = pentatonic[Math.abs(noteIndex) % pentatonic.length];
+    this.triggerBellVoice(noteToFrequency(note), ctx.currentTime, 1.15, 'celesta');
+  }
+
+  public playFireworkPop(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain || this.muted) return;
+    const now = ctx.currentTime;
+    const notes = ['E5', 'G5', 'B5', 'D6'];
+    const pick = notes[Math.floor(Math.random() * notes.length)];
+    this.triggerBellVoice(noteToFrequency(pick), now, 0.55, 'warmbell');
+    this.triggerSleighBell(now + 0.04, 0.16);
+  }
+
   private stopSynthOnly(): void {
     if (this.timerId !== null) {
       window.clearTimeout(this.timerId);

@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Download, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Download, RotateCcw, X } from 'lucide-react';
 import type { CardDraft } from '../types/christmas';
 import { exportCardAsPng } from '../utils/cardCanvasExporter';
+import { FestiveSnowPineFrame } from './FestiveSnowPineFrame';
 
 interface TypewriterCardOverlayProps {
   card: CardDraft;
   onCloseToTree: () => void;
-  onOpenCustomizer: () => void;
 }
 
 export function TypewriterCardOverlay({
   card,
   onCloseToTree,
-  onOpenCustomizer,
 }: TypewriterCardOverlayProps) {
   const fullMessage = card.message.trim();
   const [typedCount, setTypedCount] = useState(0);
@@ -39,7 +38,7 @@ export function TypewriterCardOverlay({
       if (current >= fullMessage.length) {
         window.clearInterval(timer);
       }
-    }, 38);
+    }, 32);
 
     return () => window.clearInterval(timer);
   }, [fullMessage, replaySeed]);
@@ -68,78 +67,85 @@ export function TypewriterCardOverlay({
       role="dialog"
       aria-modal="true"
       aria-label={`Thiệp chúc mừng: ${card.headline}`}
-      className="fixed inset-0 z-30 flex items-center justify-center bg-[#040c12]/65 px-3 py-14 backdrop-blur-[2px] sm:px-4 sm:py-16"
+      data-testid="typewriter-card-overlay"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-[#030a14]/76 px-5 py-16 backdrop-blur-sm sm:px-6 sm:py-20"
     >
-      <div className="animate-card-pop relative max-h-[86dvh] w-full max-w-[540px] overflow-y-auto rounded-2xl border border-[#d8cc8f]/50 bg-[#0b2318]/95 px-5 py-6 shadow-[0_28px_80px_rgba(0,0,0,0.65)] sm:px-9 sm:py-10">
-        <button
-          type="button"
-          onClick={onCloseToTree}
-          aria-label="Đóng thiệp quay lại cây thông"
-          className="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#c7d6ce]/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5ee9e] sm:top-3.5 sm:right-3.5"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
-
-        {/* Warm Pastel-Gold Title matching Reference ("Chào Công Chúa") */}
-        <h2 className="px-6 text-center font-display text-xl font-bold tracking-tight text-[#f6ee9e] sm:text-[28px] [text-wrap:balance]">
-          {card.headline}
-        </h2>
-
-        {/* Typewriter Message Body */}
-        <div
-          onClick={() => {
-            if (!isDone) setTypedCount(fullMessage.length);
-          }}
-          className="mt-5 min-h-[120px] text-left font-display text-[15px] leading-[1.8] text-[#f3f7f4] sm:mt-6 sm:min-h-[150px] sm:text-[16.5px] sm:leading-[1.85]"
-        >
-          <p className="whitespace-pre-line">
-            <span>{fullMessage.slice(0, typedCount)}</span>
-            <span
-              aria-hidden="true"
-              className="animate-cursor-blink ml-0.5 inline-block h-[1.15em] w-[2px] translate-y-[2px] bg-white align-baseline"
-            />
-          </p>
-
-          {isDone && (
-            <p className="mt-6 text-right font-display text-sm font-semibold text-[#f6ee9e]/90">
-              — {card.sender}
-            </p>
-          )}
-        </div>
-
-        {/* Clean Action Footer */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#d8cc8f]/20 pt-4">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setReplaySeed((s) => s + 1)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d9e5de] whitespace-nowrap shrink-0 transition-colors hover:bg-white/10 hover:text-white"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Gõ lại</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownload}
-              disabled={isExporting}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d9e5de] whitespace-nowrap shrink-0 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-60"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isExporting ? 'Đang tải...' : 'Tải ảnh PNG'}</span>
-            </button>
-          </div>
-
+      <FestiveSnowPineFrame
+        variant="pine"
+        className="max-h-[86dvh] max-w-[540px]"
+      >
+        <div className="max-h-[76dvh] overflow-y-auto">
           <button
             type="button"
-            onClick={onOpenCustomizer}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#f6ee9e] px-3.5 py-1.5 text-xs font-semibold text-[#0b2318] whitespace-nowrap shrink-0 transition-colors hover:bg-[#fef08a]"
+            data-testid="close-card-button"
+            onClick={onCloseToTree}
+            aria-label="Đóng thiệp quay lại cây thông"
+            className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-black/25 text-[#d4e3da] transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6e28b]"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Tạo thiệp gửi bạn bè</span>
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
+
+          <h2 className="px-7 text-center font-editorial text-3xl font-bold tracking-tight text-[#f6e28b] sm:text-4xl [text-wrap:balance]">
+            {card.headline}
+          </h2>
+
+          {/* Thick recessed velvet letter paper inside card */}
+          <div
+            onClick={() => {
+              if (!isDone) setTypedCount(fullMessage.length);
+            }}
+            className="mt-5 min-h-[135px] rounded-2xl border-2 border-[#f6e28b]/22 bg-black/28 p-5 text-left font-display text-[15px] leading-[1.85] text-[#f3f7f4] shadow-[inset_0_4px_14px_rgba(0,0,0,0.45)] sm:min-h-[165px] sm:p-6 sm:text-[16.5px]"
+          >
+            <p className="whitespace-pre-line">
+              <span>{fullMessage.slice(0, typedCount)}</span>
+              <span
+                aria-hidden="true"
+                className="animate-cursor-blink ml-0.5 inline-block h-[1.15em] w-[2px] translate-y-[2px] bg-[#f6e28b] align-baseline"
+              />
+            </p>
+
+            {isDone && (
+              <p
+                data-testid="card-signature"
+                className="mt-6 text-right font-editorial text-xl font-bold italic text-[#f6e28b]"
+              >
+                — {card.sender}
+              </p>
+            )}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#f6e28b]/25 pt-4">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setReplaySeed((s) => s + 1)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/18 bg-white/6 px-3 py-1.5 text-xs font-medium text-[#d9e5de] whitespace-nowrap transition-colors hover:bg-white/14 hover:text-white"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Gõ lại</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownload}
+                disabled={isExporting}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/18 bg-white/6 px-3 py-1.5 text-xs font-medium text-[#d9e5de] whitespace-nowrap transition-colors hover:bg-white/14 hover:text-white disabled:opacity-60"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isExporting ? 'Đang tải...' : 'Tải ảnh'}</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onCloseToTree}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-[#f6e28b] px-4 py-1.5 font-display text-xs font-bold text-[#091827] whitespace-nowrap shadow-[0_4px_0_#a18229,0_8px_20px_rgba(246,226,139,0.35)] transition-all hover:bg-[#fef08a] active:translate-y-0.5"
+            >
+              <span>Đóng thiệp</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </FestiveSnowPineFrame>
     </div>
   );
 }

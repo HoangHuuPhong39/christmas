@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react';
-import type { ExperienceStage, SnowIntensity } from '../types/christmas';
+import type {
+  ExperienceStage,
+  SnowIntensity,
+  TreePhotoItem,
+} from '../types/christmas';
 import {
   createSnowflakes,
   getSnowflakeCount,
@@ -20,10 +24,35 @@ import {
 interface WinterNightSceneProps {
   stage: ExperienceStage;
   snowIntensity: SnowIntensity;
+  autoSpinSpeed?: number;
   assemblyKey: number;
   santaFlightKey: number;
+  photos?: TreePhotoItem[];
   onTreeTap: () => void;
+  onPhotoTap?: (photo: TreePhotoItem) => void;
   onSantaFlightComplete: () => void;
+}
+
+interface CrystalFlake {
+  x: number;
+  y: number;
+  vy: number;
+  size: number;
+  rotation: number;
+  rotSpeed: number;
+  swayPhase: number;
+  swayAmp: number;
+  alpha: number;
+  tint: string;
+}
+
+interface PhotoHitRect {
+  photo: TreePhotoItem;
+  cx: number;
+  cy: number;
+  halfW: number;
+  halfH: number;
+  z: number;
 }
 
 interface BackgroundStar {
@@ -86,15 +115,23 @@ function createRichStarField(): BackgroundStar[] {
 export function WinterNightScene({
   stage,
   snowIntensity,
+  autoSpinSpeed = 1,
   assemblyKey,
   santaFlightKey,
+  photos = [],
   onTreeTap,
+  onPhotoTap,
   onSantaFlightComplete,
 }: WinterNightSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<ExperienceStage>(stage);
   const snowIntensityRef = useRef<SnowIntensity>(snowIntensity);
+  const autoSpinSpeedRef = useRef<number>(autoSpinSpeed);
+  const photosRef = useRef<TreePhotoItem[]>(photos);
+  const photoImageCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
+  const photoHitRectsRef = useRef<PhotoHitRect[]>([]);
   const onTreeTapRef = useRef(onTreeTap);
+  const onPhotoTapRef = useRef(onPhotoTap);
   const onSantaCompleteRef = useRef(onSantaFlightComplete);
 
   const assemblyStartRef = useRef<number | null>(null);
@@ -128,8 +165,28 @@ export function WinterNightScene({
 
   stageRef.current = stage;
   snowIntensityRef.current = snowIntensity;
+  autoSpinSpeedRef.current = autoSpinSpeed;
+  photosRef.current = photos;
   onTreeTapRef.current = onTreeTap;
+  onPhotoTapRef.current = onPhotoTap;
   onSantaCompleteRef.current = onSantaFlightComplete;
+
+  useEffect(() => {
+    const cache = photoImageCacheRef.current;
+    const activeIds = new Set(photos.map((p) => p.id));
+    for (const key of cache.keys()) {
+      if (!activeIds.has(key)) {
+        cache.delete(key);
+      }
+    }
+    for (const p of photos) {
+      if (!cache.has(p.id)) {
+        const img = new Image();
+        img.src = p.url;
+        cache.set(p.id, img);
+      }
+    }
+  }, [photos]);
 
   if (assemblyKey !== lastAssemblyKeyRef.current) {
     lastAssemblyKeyRef.current = assemblyKey;
@@ -197,6 +254,7 @@ export function WinterNightScene({
     let width = window.innerWidth;
     let height = window.innerHeight;
     let flakes: Snowflake[] = [];
+    let crystalFlakes: CrystalFlake[] = [];
     let rafId = 0;
     let timerId = 0;
     let isDisposed = false;
@@ -224,6 +282,152 @@ export function WinterNightScene({
           : 36
         : getSnowflakeCount(snowIntensityRef.current, width);
       flakes = createSnowflakes(count, width, height, 20261225);
+
+      const crystalCount =
+        snowIntensityRef.current === 'off'
+          ? 0
+          : prefersReducedMotion
+            ? 10
+            : snowIntensityRef.current === 'heavy'
+              ? 56
+              : 26;
+      const tints = ['#ffffff', '#e0f2fe', '#dbeafe', '#fef9c3'];
+      crystalFlakes = Array.from({ length: crystalCount }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vy: 18 + Math.random() * 28,
+        size: 5 + Math.random() * 9.5,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.7),
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: 12 + Math.random() * 20,
+        alpha: 0.42 + Math.random() * 0.46,
+        tint: tints[i % tints.length],
+      }));
+    };
+
+    const drawCrystalSnowflake = (cf: CrystalFlake) => {
+      ctx.save();
+      ctx.translate(cf.x, cf.y);
+      ctx.rotate(cf.rotation);
+      ctx.globalAlpha = cf.alpha;
+      ctx.strokeStyle = cf.tint;
+      ctx.lineWidth = Math.max(0.9, cf.size * 0.11);
+      ctx.lineCap = 'round';
+      const arm = cf.size;
+      for (let k = 0; k < 6; k += 1) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -arm);
+        // Side crystalline branches
+        ctx.moveTo(0, -arm * 0.48);
+        ctx.lineTo(-arm * 0.26, -arm * 0.7);
+        ctx.moveTo(0, -arm * 0.48);
+        ctx.lineTo(arm * 0.26, -arm * 0.7);
+        ctx.moveTo(0, -arm * 0.74);
+        ctx.lineTo(-arm * 0.18, -arm * 0.9);
+        ctx.moveTo(0, -arm * 0.74);
+        ctx.lineTo(arm * 0.18, -arm * 0.9);
+        ctx.stroke();
+        ctx.rotate(Math.PI / 3);
+      }
+      // Bright crystal center
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(1, arm * 0.14), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawPolaroidPhoto3D = (
+      photo: TreePhotoItem,
+      sx: number,
+      sy: number,
+      scale: number,
+      tilt: number,
+      alpha: number,
+      isFront: boolean,
+    ) => {
+      const img = photoImageCacheRef.current.get(photo.id);
+      const baseW = (cachedTreeMetrics.isMobile ? 48 : 64) * scale;
+      const baseH = baseW * 1.18;
+      const pad = Math.max(3, baseW * 0.085);
+      const bottomPad = baseW * 0.2;
+      const imgW = baseW - pad * 2;
+      const imgH = baseH - pad - bottomPad;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(tilt);
+      ctx.globalAlpha = alpha;
+
+      // Tiny golden hanging string + glowing pin light
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.8)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -baseH * 0.5 - 8 * scale);
+      ctx.lineTo(0, -baseH * 0.5);
+      ctx.stroke();
+
+      // Soft ambient golden glow behind front photos
+      if (isFront) {
+        ctx.shadowColor = 'rgba(253, 224, 71, 0.45)';
+        ctx.shadowBlur = 14 * scale;
+      }
+
+      // Polaroid ivory frame
+      ctx.fillStyle = isFront ? '#fffdf7' : '#cbd5e1';
+      ctx.beginPath();
+      ctx.roundRect(-baseW * 0.5, -baseH * 0.5, baseW, baseH, Math.max(3, 5 * scale));
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Subtle warm gold frame border
+      ctx.strokeStyle = isFront
+        ? 'rgba(246, 226, 139, 0.78)'
+        : 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Image window (center-cropped cover fit)
+      const ix = -baseW * 0.5 + pad;
+      const iy = -baseH * 0.5 + pad;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(ix, iy, imgW, imgH, Math.max(2, 3 * scale));
+      ctx.clip();
+
+      if (img && img.complete && img.naturalWidth > 0) {
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const imgAspect = iw / ih;
+        const boxAspect = imgW / imgH;
+        let srcX = 0;
+        let srcY = 0;
+        let srcW = iw;
+        let srcH = ih;
+        if (imgAspect > boxAspect) {
+          srcW = ih * boxAspect;
+          srcX = (iw - srcW) * 0.5;
+        } else {
+          srcH = iw / boxAspect;
+          srcY = (ih - srcH) * 0.5;
+        }
+        ctx.drawImage(img, srcX, srcY, srcW, srcH, ix, iy, imgW, imgH);
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(ix, iy, imgW, imgH);
+      }
+      ctx.restore();
+
+      // Glowing golden pin dot at top center
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(0, -baseH * 0.5 + pad * 0.45, Math.max(1.8, 2.5 * scale), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      return { halfW: baseW * 0.54, halfH: baseH * 0.54 };
     };
 
     const resize = () => {
@@ -1555,7 +1759,8 @@ export function WinterNightScene({
       if (!dragStateRef.current.active) {
         yawRef.current += yawVelocityRef.current * dt;
         // Ease velocity gently back toward serene idle rotation
-        yawVelocityRef.current += (0.24 - yawVelocityRef.current) * 0.03;
+        const targetSpin = 0.24 * autoSpinSpeedRef.current;
+        yawVelocityRef.current += (targetSpin - yawVelocityRef.current) * 0.03;
       }
 
       // 1. Deep starry night sky + winter aurora wash
@@ -1565,6 +1770,38 @@ export function WinterNightScene({
         ctx.fillStyle = cachedAurora;
         ctx.fillRect(0, 0, width, height);
       }
+
+      // 1b. Silky Northern Lights (Aurora Borealis) curtains
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const auroraRibbons = [
+        'rgba(52, 211, 153, 0.16)',
+        'rgba(56, 189, 248, 0.13)',
+        'rgba(167, 139, 250, 0.11)',
+      ];
+      for (let r = 0; r < auroraRibbons.length; r += 1) {
+        const baseY = height * (0.09 + r * 0.055);
+        const amp = 18 + r * 9;
+        ctx.beginPath();
+        ctx.moveTo(0, baseY);
+        const segs = 12;
+        for (let s = 0; s <= segs; s += 1) {
+          const ax = (width * s) / segs;
+          const wave =
+            Math.sin(s * 0.62 + elapsed * (0.38 + r * 0.14) + r * 2.1) * amp;
+          ctx.lineTo(ax, baseY + wave);
+        }
+        ctx.lineTo(width, baseY + 115);
+        ctx.lineTo(0, baseY + 115);
+        ctx.closePath();
+        const ag = ctx.createLinearGradient(0, baseY - amp, 0, baseY + 115);
+        ag.addColorStop(0, 'rgba(0,0,0,0)');
+        ag.addColorStop(0.4, auroraRibbons[r]);
+        ag.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ag;
+        ctx.fill();
+      }
+      ctx.restore();
 
       // 2. Rich Multi-Depth Starry Night Sky (260 stars + 4-point cross sparkles)
       for (let i = 0; i < bgStars.length; i += 1) {
@@ -1831,6 +2068,46 @@ export function WinterNightScene({
               treeWidth,
               treeHeight,
               giftAlpha * 0.92,
+            );
+          }
+        }
+
+        // Compute 3D projected positions for attached Polaroid photos on the Christmas tree
+        const activePhotos = photosRef.current;
+        const photoAlpha = progress > 0.65 ? Math.min(1, (progress - 0.65) / 0.35) : 0;
+        const projectedPhotos =
+          photoAlpha > 0 && activePhotos.length > 0
+            ? activePhotos
+                .map((photo, idx) => {
+                  const n = activePhotos.length;
+                  const t = n === 1 ? 0.5 : idx / (n - 1);
+                  const py = -0.22 + t * 0.44;
+                  const coneR = (py + 0.52) * 0.42 + 0.06;
+                  const angle = (idx * Math.PI * 2) / n + 0.35;
+                  const px = Math.cos(angle) * coneR;
+                  const pz = Math.sin(angle) * coneR;
+                  const proj = projectTreePoint(px, py, pz, yaw, pitch);
+                  const sx = treeCenterX + proj.x * treeWidth;
+                  const sy = treeCenterY + proj.y * treeHeight;
+                  const tilt =
+                    (idx % 2 === 0 ? -0.075 : 0.075) +
+                    Math.sin(elapsed * 1.4 + idx * 1.3) * 0.035;
+                  return { photo, sx, sy, proj, tilt };
+                })
+                .sort((a, b) => a.proj.z - b.proj.z)
+            : [];
+
+        // Back-side Polaroid photos (orbiting behind the tree foliage)
+        for (const item of projectedPhotos) {
+          if (item.proj.z < -0.02) {
+            drawPolaroidPhoto3D(
+              item.photo,
+              item.sx,
+              item.sy,
+              item.proj.scale * 0.86,
+              item.tilt,
+              photoAlpha * 0.52,
+              false,
             );
           }
         }
@@ -2156,6 +2433,31 @@ export function WinterNightScene({
           butterflyDust = aliveDust;
         }
 
+        // Front-side Polaroid photos hanging on the tree branches (clickable!)
+        const nextHitRects: PhotoHitRect[] = [];
+        for (const item of projectedPhotos) {
+          if (item.proj.z >= -0.02) {
+            const bounds = drawPolaroidPhoto3D(
+              item.photo,
+              item.sx,
+              item.sy,
+              item.proj.scale * 1.04,
+              item.tilt,
+              photoAlpha * 0.98,
+              true,
+            );
+            nextHitRects.push({
+              photo: item.photo,
+              cx: item.sx,
+              cy: item.sy,
+              halfW: bounds.halfW,
+              halfH: bounds.halfH,
+              z: item.proj.z,
+            });
+          }
+        }
+        photoHitRectsRef.current = nextHitRects.sort((a, b) => b.z - a.z);
+
         // Butterflies currently soaring in front of the tree
         for (const item of projectedButterflies) {
           if (item.proj.z >= 0) {
@@ -2230,6 +2532,26 @@ export function WinterNightScene({
         }
         ctx.fill();
         ctx.globalAlpha = 1;
+
+        // 6b. Detailed Rotating 6-Point Crystalline Snowflakes
+        for (let i = 0; i < crystalFlakes.length; i += 1) {
+          const cf = crystalFlakes[i];
+          if (!prefersReducedMotion) {
+            cf.y += cf.vy * dt;
+            cf.x +=
+              (windCurrent * 0.65 +
+                Math.sin(elapsed * 1.15 + cf.swayPhase) * cf.swayAmp) *
+              dt;
+            cf.rotation += cf.rotSpeed * dt;
+            if (cf.y > height + 20) {
+              cf.y = -20;
+              cf.x = Math.random() * width;
+            }
+            if (cf.x < -25) cf.x = width + 25;
+            if (cf.x > width + 25) cf.x = -25;
+          }
+          drawCrystalSnowflake(cf);
+        }
       }
 
       scheduleNextFrame();
@@ -2291,8 +2613,20 @@ export function WinterNightScene({
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
 
-    // Short tap without dragging summons Santa & opens the card!
+    // Short tap without dragging: first check if user tapped a Polaroid photo on the tree!
     if (drag.movedDistance < 10 && stage === 'tree') {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const tapX = e.clientX - rect.left;
+      const tapY = e.clientY - rect.top;
+      for (const hit of photoHitRectsRef.current) {
+        if (
+          Math.abs(tapX - hit.cx) <= hit.halfW &&
+          Math.abs(tapY - hit.cy) <= hit.halfH
+        ) {
+          onPhotoTapRef.current?.(hit.photo);
+          return;
+        }
+      }
       onTreeTapRef.current();
     }
   };

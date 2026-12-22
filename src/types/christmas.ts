@@ -1,6 +1,51 @@
 export type SnowIntensity = 'off' | 'gentle' | 'heavy';
 
-export type ExperienceStage = 'passcode' | 'tree' | 'santa' | 'card';
+export type ExperienceStage = 'intro' | 'passcode' | 'tree' | 'santa' | 'card';
+
+export type RelationshipId =
+  | 'bo'
+  | 'me'
+  | 'anh'
+  | 'chi'
+  | 'em'
+  | 'banbe'
+  | 'nguoiyeu'
+  | 'crush';
+
+export interface TreePhotoItem {
+  id: string;
+  url: string;
+  name: string;
+}
+
+export type MagicToolId = 'fireworks' | 'meteor' | 'lantern' | 'vortex';
+
+export type WorkspaceTabId = 'tree' | 'effects' | 'lanterns' | 'gifts' | 'music';
+
+export type SceneThemeId =
+  | 'aurora-night'
+  | 'golden-forest'
+  | 'crimson-velvet'
+  | 'frost-crystal';
+
+export type LanternColorId = 'gold' | 'rose' | 'emerald' | 'ice';
+
+export interface WishLanternItem {
+  id: string;
+  author: string;
+  wish: string;
+  color: LanternColorId;
+  createdAt: string;
+}
+
+export interface EffectsConfig {
+  theme: SceneThemeId;
+  auroraEnabled: boolean;
+  fireworksInteractive: boolean;
+  lanternsEnabled: boolean;
+  cursorTrailEnabled: boolean;
+  autoSpinSpeed: number;
+}
 
 export type RecipientCategory = 'partner' | 'family' | 'friends' | 'colleagues';
 

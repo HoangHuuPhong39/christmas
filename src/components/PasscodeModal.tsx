@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { LockKeyhole, Sparkles, X } from 'lucide-react';
 import {
   PASSCODE_LENGTH,
   removeLastPasscodeDigit,
@@ -60,7 +60,6 @@ export function PasscodeModal({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // Ignore keyboard shortcuts if user is typing inside customize drawer inputs
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
         return;
@@ -87,40 +86,53 @@ export function PasscodeModal({
       <section
         data-testid="passcode-modal"
         aria-label="Màn hình nhập mật khẩu mở quà Giáng Sinh"
-        className={`w-full max-w-[300px] rounded-[22px] border border-white/15 bg-[#162033]/86 px-5 pt-6 pb-5 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-md sm:px-6 sm:pt-7 sm:pb-6 ${
-          shaking ? 'animate-keypad-shake border-rose-400/50' : ''
+        className={`festive-glass relative w-full max-w-[330px] overflow-hidden rounded-[28px] border border-[#f6e28b]/25 px-6 pt-7 pb-6 sm:px-7 sm:pt-8 sm:pb-7 ${
+          shaking ? 'animate-keypad-shake border-rose-400/60' : ''
         }`}
       >
-        <h1 className="bg-gradient-to-r from-[#fde047] via-[#fef08a] to-[#86efac] bg-clip-text text-center font-display text-2xl font-bold tracking-tight text-transparent sm:text-[26px]">
-          Nhập pass nha
-        </h1>
+        {/* Subtle Top Gold Accent Line */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#f6e28b]/75 to-transparent"
+        />
 
-        {/* 4 Circular PIN Dots */}
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#f6e28b]/30 bg-[#f6e28b]/12 text-[#f6e28b] shadow-inner">
+          <LockKeyhole className="h-5 w-5" aria-hidden="true" />
+        </div>
+
+        <h1 className="mt-3.5 text-center font-editorial text-3xl font-bold tracking-tight text-[#f6e28b]">
+          Nhập mật mã Noel
+        </h1>
+        <p className="mt-1 text-center text-xs text-slate-300">
+          Mở khóa cây thông ánh sáng và thiệp chúc mừng
+        </p>
+
+        {/* 4 Illuminated PIN Dots */}
         <div
           role="status"
           aria-label={`Đã nhập ${entered.length} trên ${PASSCODE_LENGTH} chữ số`}
-          className="mt-5 flex items-center justify-center gap-3.5"
+          className="mt-5 flex items-center justify-center gap-4"
         >
           {Array.from({ length: PASSCODE_LENGTH }).map((_, index) => {
             const filled = index < entered.length;
             return (
               <span
                 key={index}
-                className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border transition-all duration-150 ${
+                className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all duration-150 ${
                   filled
-                    ? 'border-[#86efac] bg-[#86efac]/25 shadow-[0_0_10px_rgba(134,239,172,0.7)]'
-                    : 'border-white/50 bg-transparent'
+                    ? 'scale-110 border-[#f6e28b] bg-[#f6e28b]/25 shadow-[0_0_12px_rgba(246,226,139,0.65)]'
+                    : 'border-white/35 bg-white/5'
                 }`}
               >
                 {filled && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#dcfce7]" />
+                  <span className="h-2 w-2 rounded-full bg-[#fef08a]" />
                 )}
               </span>
             );
           })}
         </div>
 
-        {/* Error feedback only (no password hint shown) */}
+        {/* Error feedback */}
         <p
           role={errorMsg ? 'alert' : undefined}
           className="mt-2.5 min-h-[18px] text-center text-xs font-medium text-rose-300"
@@ -128,7 +140,7 @@ export function PasscodeModal({
           {errorMsg ?? ''}
         </p>
 
-        {/* 3x4 Tactile Keypad with X (Backspace), 0, and OK (Confirm) */}
+        {/* 3x4 Tactile Keypad */}
         <div className="mt-3 grid grid-cols-3 gap-2.5">
           {KEYPAD_DIGITS.map((digit) => (
             <button
@@ -136,7 +148,7 @@ export function PasscodeModal({
               type="button"
               onClick={() => handleDigit(digit)}
               aria-label={`Số ${digit}`}
-              className="flex h-12 items-center justify-center rounded-xl bg-[#2a3449]/90 font-display text-lg font-semibold text-white/95 transition-all duration-150 hover:bg-[#3a4763] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fde047]"
+              className="flex h-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] font-display text-lg font-semibold text-white transition-all duration-150 hover:border-[#f6e28b]/40 hover:bg-white/[0.14] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6e28b]"
             >
               {digit}
             </button>
@@ -146,16 +158,16 @@ export function PasscodeModal({
             type="button"
             onClick={handleBackspace}
             aria-label="Xóa một chữ số"
-            className="flex h-12 items-center justify-center rounded-xl bg-[#2a3449]/90 text-[#f87171] transition-all duration-150 hover:bg-[#3a4763] hover:text-[#fca5a5] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fde047]"
+            className="flex h-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-rose-300 transition-all duration-150 hover:border-rose-300/40 hover:bg-rose-500/15 hover:text-rose-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6e28b]"
           >
-            <X className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+            <X className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => handleDigit('0')}
             aria-label="Số 0"
-            className="flex h-12 items-center justify-center rounded-xl bg-[#2a3449]/90 font-display text-lg font-semibold text-white/95 transition-all duration-150 hover:bg-[#3a4763] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fde047]"
+            className="flex h-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] font-display text-lg font-semibold text-white transition-all duration-150 hover:border-[#f6e28b]/40 hover:bg-white/[0.14] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6e28b]"
           >
             0
           </button>
@@ -165,13 +177,16 @@ export function PasscodeModal({
             data-testid="passcode-ok-button"
             onClick={handleConfirm}
             aria-label="Xác nhận mật khẩu"
-            className={`flex h-12 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fde047] ${
+            className={`flex h-12 items-center justify-center gap-1 rounded-2xl font-display text-sm font-bold tracking-wide transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6e28b] ${
               isReadyToConfirm
-                ? 'bg-gradient-to-br from-[#fde047] to-[#86efac] text-[#091827] shadow-[0_0_16px_rgba(134,239,172,0.45)] hover:brightness-105'
-                : 'bg-[#2a3449]/90 text-[#86efac] hover:bg-[#3a4763]'
+                ? 'bg-[#f6e28b] text-[#091827] shadow-[0_8px_22px_rgba(246,226,139,0.4)] hover:bg-[#fef08a]'
+                : 'border border-emerald-400/25 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
             }`}
           >
-            OK
+            {isReadyToConfirm && (
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>OK</span>
           </button>
         </div>
       </section>
