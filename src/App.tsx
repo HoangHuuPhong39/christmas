@@ -122,7 +122,7 @@ export default function App() {
     <div
       data-testid="christmas-experience"
       data-stage={stage}
-      className="relative min-h-[100dvh] w-full overflow-hidden bg-[#030814] text-slate-100"
+      className="fixed inset-0 h-[100dvh] w-full overflow-hidden bg-[#030814] text-slate-100"
     >
       {/* 3D Particle Christmas Tree, Aurora, Detailed Crystalline Snowflakes, 3D Polaroid Photos & Santa Flyby */}
       <WinterNightScene
@@ -209,25 +209,30 @@ export default function App() {
             )}
 
             {treePhotos.length > 0 && (
-              <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-[#061224]/75 px-4 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-sm sm:text-xs">
-                <span>Kéo ngang xoay 3D · Chạm ảnh để phóng to</span>
-                <span aria-hidden="true" className="text-white/30">
+              <div className="pointer-events-auto flex max-w-[calc(100vw-24px)] items-center gap-2 rounded-full bg-[#061224]/78 px-3.5 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-sm sm:gap-2.5 sm:px-4 sm:text-xs">
+                <span className="truncate">
+                  <span className="sm:hidden">Xoay 3D · Chạm ảnh</span>
+                  <span className="hidden sm:inline">
+                    Kéo ngang xoay 3D · Chạm ảnh để phóng to
+                  </span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-white/30">
                   ·
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsPhotoModalOpen(true)}
-                  className="text-[#f6e28b] underline-offset-2 hover:underline"
+                  className="shrink-0 whitespace-nowrap text-[#f6e28b] underline-offset-2 hover:underline"
                 >
                   Đổi ảnh
                 </button>
-                <span aria-hidden="true" className="text-white/30">
+                <span aria-hidden="true" className="shrink-0 text-white/30">
                   ·
                 </span>
                 <button
                   type="button"
                   onClick={() => setStage('card')}
-                  className="text-emerald-300 underline-offset-2 hover:underline"
+                  className="shrink-0 whitespace-nowrap text-emerald-300 underline-offset-2 hover:underline"
                 >
                   Xem thiệp
                 </button>

@@ -431,14 +431,12 @@ export function WinterNightScene({
     };
 
     const resize = () => {
-      const vv = window.visualViewport;
-      width = Math.round(vv?.width ?? window.innerWidth);
-      height = Math.round(vv?.height ?? window.innerHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width || window.innerWidth));
+      height = Math.max(1, Math.round(rect.height || window.innerHeight));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       cachedSky = ctx.createLinearGradient(0, 0, 0, height);
@@ -2557,20 +2555,38 @@ export function WinterNightScene({
       scheduleNextFrame();
     };
 
+    let delayedResizeTimer1 = 0;
+    let delayedResizeTimer2 = 0;
+    const handleViewportResize = () => {
+      resize();
+      window.clearTimeout(delayedResizeTimer1);
+      window.clearTimeout(delayedResizeTimer2);
+      delayedResizeTimer1 = window.setTimeout(resize, 160);
+      delayedResizeTimer2 = window.setTimeout(resize, 420);
+    };
+
     resize();
-    window.addEventListener('resize', resize);
-    window.addEventListener('orientationchange', resize);
-    window.visualViewport?.addEventListener('resize', resize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => resize())
+        : null;
+    resizeObserver?.observe(canvas);
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', handleViewportResize);
+    window.visualViewport?.addEventListener('resize', handleViewportResize);
     window.addEventListener('mousemove', handlePointerMove, { passive: true });
     rafId = window.requestAnimationFrame(draw);
 
     return () => {
       isDisposed = true;
+      resizeObserver?.disconnect();
+      window.clearTimeout(delayedResizeTimer1);
+      window.clearTimeout(delayedResizeTimer2);
       window.clearTimeout(timerId);
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('orientationchange', resize);
-      window.visualViewport?.removeEventListener('resize', resize);
+      window.removeEventListener('resize', handleViewportResize);
+      window.removeEventListener('orientationchange', handleViewportResize);
+      window.visualViewport?.removeEventListener('resize', handleViewportResize);
       window.removeEventListener('mousemove', handlePointerMove);
     };
   }, [snowIntensity]);
@@ -2639,7 +2655,7 @@ export function WinterNightScene({
         data-stage={stage}
         data-intensity={snowIntensity}
         aria-hidden="true"
-        className="fixed inset-0 z-0 h-full w-full"
+        className="fixed inset-0 z-0 block h-full w-full"
       />
 
       {/* Interactive 3D Drag-to-Rotate + Tap-to-Open Tree Stage Surface */}
@@ -2655,15 +2671,16 @@ export function WinterNightScene({
         />
       )}
 
-      {/* Smooth Curved White Snowy Hills at the Bottom (Auto-sized for mobile & desktop) */}
+      {/* Smooth Curved White Snowy Hills at the Bottom (Extends cleanly through iOS safe-area) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-[82px] w-full sm:h-[118px]"
+        className="pointer-events-none fixed inset-x-0 -bottom-1 z-10 w-full"
+        style={{ height: 'calc(84px + env(safe-area-inset-bottom))' }}
       >
         <svg
           viewBox="0 0 1440 160"
           preserveAspectRatio="none"
-          className="h-full w-full"
+          className="block h-full w-full"
         >
           <defs>
             <linearGradient id="snowHillBack" x1="0" y1="0" x2="0" y2="1">

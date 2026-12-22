@@ -100,7 +100,7 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
   let runningCharIdx = 0;
 
   return (
-    <div className="relative z-20 flex min-h-[100dvh] items-center justify-center px-5 py-16 sm:py-20">
+    <div className="fixed inset-0 z-20 flex items-center justify-center overflow-y-auto px-5 py-16 sm:py-20">
       <FestiveSnowPineFrame variant="navy" className="max-w-[400px]">
         <form
           onSubmit={handleSubmit}
@@ -156,7 +156,7 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
                 if (errorMsg) setErrorMsg(null);
               }}
               placeholder="Ví dụ: Mẹ yêu, Lan Anh, Minh..."
-              className="mt-1.5 min-h-11 w-full rounded-2xl border-2 border-white/15 bg-[#060f1e]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 shadow-inner transition-colors focus:border-[#f6e28b] focus:outline-none"
+              className="mt-1.5 min-h-11 w-full rounded-2xl border-2 border-white/15 bg-[#060f1e]/90 px-4 py-2.5 text-base text-white placeholder:text-slate-400 shadow-inner transition-colors focus:border-[#f6e28b] focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -265,7 +265,7 @@ export function WelcomeIntroModal({ onConfirm }: WelcomeIntroModalProps) {
                   if (errorMsg) setErrorMsg(null);
                 }}
                 placeholder="Ví dụ: Bạn thân, Đồng nghiệp, Cô giáo..."
-                className="mt-1.5 min-h-11 w-full rounded-2xl border-2 border-[#f6e28b]/45 bg-[#060f1e]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 shadow-inner transition-colors focus:border-[#f6e28b] focus:outline-none"
+                className="mt-1.5 min-h-11 w-full rounded-2xl border-2 border-[#f6e28b]/45 bg-[#060f1e]/90 px-4 py-2.5 text-base text-white placeholder:text-slate-400 shadow-inner transition-colors focus:border-[#f6e28b] focus:outline-none sm:text-sm"
               />
             </div>
           )}
